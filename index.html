@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Літературні фестивалі України</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+  />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #f0f0f0, #e0eaff);
+      margin: 0;
+      padding: 0;
+    }
+    h2 {
+      text-align: center;
+      margin-top: 20px;
+    }
+    #map {
+      height: 600px;
+      margin: 20px auto;
+      width: 90%;
+      border: 3px solid #444;
+      border-radius: 10px;
+    }
+    .controls {
+      width: 90%;
+      margin: 20px auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .controls select,
+    .controls input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .calendar {
+      width: 90%;
+      margin: 0 auto 40px auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .event {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      padding: 15px;
+      width: 250px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .event:hover {
+      transform: scale(1.05);
+    }
+    .event img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+    .event h4 {
+      margin: 10px 0 5px;
+    }
+    .event p {
+      margin: 0;
+    }
+    .more-link {
+      display: inline-block;
+      margin-top: 10px;
+      text-decoration: none;
+      color: #0077cc;
+      font-weight: bold;
+    }
+    .more-link:hover {
+      text-decoration: underline;
+    }
+    .calendar-title {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .calendar-picker {
+      width: 90%;
+      margin: 20px auto;
+      text-align: center;
+    }
+    .calendar-picker input[type="date"] {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h2>Літературні фестивалі України 2025</h2>
+
+  <div id="map"></div>
+
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="Пошук за містом..." />
+    <select id="monthFilter">
+      <option value="">Всі місяці</option>
+      <option value="01">Січень</option>
+      <option value="02">Лютий</option>
+      <option value="03">Березень</option>
+      <option value="04">Квітень</option>
+      <option value="05">Травень</option>
+      <option value="06">Червень</option>
+      <option value="07">Липень</option>
+      <option value="08">Серпень</option>
+      <option value="09">Вересень</option>
+      <option value="10">Жовтень</option>
+      <option value="11">Листопад</option>
+      <option value="12">Грудень</option>
+    </select>
+  </div>
+
+  <div class="calendar-picker">
+    <label for="dayPicker">Виберіть дату: </label>
+    <input type="date" id="dayPicker" />
+  </div>
+
+  <div class="calendar-title">📅 Календар фестивалів</div>
+  <div class="calendar" id="calendar"></div>
+
+  <script>
+    const map = L.map("map", {
+      zoomControl: false,
+      minZoom: 6,
+      maxZoom: 7,
+      maxBounds: [
+        [44, 21],
+        [53.5, 41],
+      ],
+    }).setView([49.0, 32.0], 6);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+    fetch(
+      "https://raw.githubusercontent.com/deldersveld/topojson/master/countries/ukraine/ukraine.json"
+    )
+      .then((res) => res.json())
+      .then((geojson) => {
+        const layer = L.geoJSON(
+          topojson.feature(geojson, geojson.objects.UKR_adm1),
+          {
+            style: {
+              color: "#ff6600",
+              weight: 10,
+              fillOpacity: 0,
+            },
+          }
+        ).addTo(map);
+        map.fitBounds(layer.getBounds());
+      });
+
+    const festivals = [
+      {
+        city: "Київ",
+        coords: [50.45, 30.52],
+        name: "Книжковий Арсенал",
+        date: "2025-06-15",
+        description: "Найбільший літературний фестиваль у столиці.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/3/3e/Book_Arsenal_Kyiv.jpg",
+      },
+      {
+        city: "Львів",
+        coords: [49.84, 24.03],
+        name: "BookForum",
+        date: "2025-09-20",
+        description: "Головна подія книжкової осені у Львові.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/9/9e/LvivBookForum2015.jpg",
+      },
+      {
+        city: "Харків",
+        coords: [49.99, 36.23],
+        name: "Kharkiv Book Fest",
+        date: "2025-08-10",
+        description: "Фестиваль у центрі східної України.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/f/fd/Kharkiv_BookFest.jpg",
+      },
+      {
+        city: "Одеса",
+        coords: [46.48, 30.72],
+        name: "Літературна Одеса",
+        date: "2025-07-12",
+        description: "Літній фестиваль біля моря.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/d/d6/Odesa_literature.jpg",
+      },
+      {
+        city: "Івано-Франківськ",
+        coords: [48.92, 24.71],
+        name: "СловоFest",
+        date: "2025-06-25",
+        description: "Місце зустрічі молодих письменників.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/b/b4/Frankivsk_festival.jpg",
+      },
+      {
+        city: "Тернопіль",
+        coords: [49.55, 25.59],
+        name: "Книжкові Гори",
+        date: "2025-05-10",
+        description: "Фестиваль у серці Поділля.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/e/e6/Ternopil_bookfest.jpg",
+      },
+      {
+        city: "Чернівці",
+        coords: [48.29, 25.93],
+        name: "Meridian Czernowitz",
+        date: "2025-09-05",
+        description: "Міжнародний поетичний фестиваль у Чернівцях.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/6/6e/Meridian_czernowitz.jpg",
+      },
+      {
+        city: "Рівне",
+        coords: [50.62, 26.25],
+        name: "ЛітFest Рівне",
+        date: "2025-04-18",
+        description:
+          "Весняний фестиваль сучасної української літератури.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/1/13/Rivne_book.jpg",
+      },
+      {
+        city: "Черкаси",
+        coords: [49.43, 32.07],
+        name: "Черкаська Книга 2025",
+        date: "2025-10-05",
+        description: "Фестиваль друкованої книги та ілюстрації.",
+        image:
+          "https://upload.wikimedia.org/wikipedia/commons/7/74/Cherkasy_bookfest.jpg",
+      },
+    ];
+
+    // Функція для формування посилання на пошук Google з назвою фестивалю
+    function getSearchLink(festivalName) {
+      return `https://www.google.com/search?q=${encodeURIComponent(
+        festivalName + " фестиваль 2025"
+      )}`;
+    }
+
+    festivals.forEach((f) => {
+      const link = getSearchLink(f.name);
+      const marker = L.circleMarker(f.coords, {
+        radius: 8,
+        color: "#0077cc",
+      }).addTo(map);
+      marker.bindPopup(
+        `<b>${f.name}</b><br><i>${f.city}</i><br>${f.date}<br>${f.description}<br><img src="${f.image}" width="200" referrerpolicy="no-referrer"><br><a href="${link}" target="_blank" class="more-link">Детальніше</a>`
+      );
+    });
+
+    const calendarDiv = document.getElementById("calendar");
+    const monthFilter = document.getElementById("monthFilter");
+    const searchInput = document.getElementById("searchInput");
+    const dayPicker = document.getElementById("dayPicker");
+
+    function renderCalendar() {
+      const selectedMonth = monthFilter.value;
+      const searchQuery = searchInput.value.toLowerCase();
+      const selectedDay = dayPicker.value;
+      calendarDiv.innerHTML = "";
+
+      festivals
+        .filter((f) => {
+          const month = f.date.split("-")[1];
+          const matchesMonth = !selectedMonth || month === selectedMonth;
+          const matchesSearch = f.city.toLowerCase().includes(searchQuery);
+          const matchesDay = !selectedDay || f.date === selectedDay;
+          return matchesMonth && matchesSearch && matchesDay;
+        })
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .forEach((f) => {
+          const link = getSearchLink(f.name);
+          const card = document.createElement("div");
+          card.className = "event";
+          card.innerHTML = `
+            <img src="${f.image}" alt="${f.name}" referrerpolicy="no-referrer">
+            <h4>${f.name}</h4>
+            <p><b>${f.city}</b> – ${f.date}</p>
+            <p>${f.description}</p>
+            <a href="${link}" target="_blank" class="more-link">Детальніше</a>
+          `;
+          card.addEventListener("click", () => {
+            map.setView(f.coords, 7);
+            L.popup()
+              .setLatLng(f.coords)
+              .setContent(
+                `<b>${f.name}</b><br><i>${f.city}</i><br>${f.date}<br>${f.description}<br><img src="${f.image}" width="200" referrerpolicy="no-referrer"><br><a href="${link}" target="_blank" class="more-link">Детальніше</a>`
+              )
+              .openOn(map);
+          });
+          calendarDiv.appendChild(card);
+        });
+    }
+
+    monthFilter.addEventListener("change", renderCalendar);
+    searchInput.addEventListener("input", renderCalendar);
+    dayPicker.addEventListener("change", renderCalendar);
+
+    renderCalendar();
+  </script>
+</body>
+</html>
